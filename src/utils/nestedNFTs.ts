@@ -500,14 +500,19 @@ export const getNestedNFTs = (tokenId: number) => {
   const galleryNFTs = getGalleryNFTs(tokenId);
   
   // Combine base NFTs with gallery NFTs
-  // FAX CHAIN collectible shown in every backpack (not yet held on-chain)
-  const faxChainNFT = {
-    id: `fax-chain-${tokenId}`,
-    name: 'FAX CHAIN',
-    image: '/fax-chain.png',
-    collection: 'NFTFax Collectible',
-    openSeaUrl: 'https://opensea.io/collection/nftfax-collectible'
+  // FAX CHAIN tokens actually held by each Chonk (tokenId -> FAX CHAIN #)
+  const FAX_CHAIN_HOLDINGS: Record<number, number> = {
+    599: 30, 601: 35, 662: 27, 663: 28, 680: 68, 681: 17, 700: 6, 972: 52, 9534: 10,
   };
+  const faxId = FAX_CHAIN_HOLDINGS[tokenId];
+  const faxChainNFTs = faxId ? [{
+    id: `fax-chain-${faxId}`,
+    name: `FAX CHAIN #${faxId}`,
+    image: '/fax-chain.png',
+    collection: 'FAX CHAIN',
+    openSeaUrl: `https://opensea.io/item/base/0xcc121bf9e3a13d03eacd55e15495e3e8de61fac5/${faxId}`,
+    contractAddress: '0xcc121bf9e3a13d03eacd55e15495e3e8de61fac5'
+  }] : [];
 
-  return [...baseNFTs, ...galleryNFTs, faxChainNFT];
+  return [...baseNFTs, ...galleryNFTs, ...faxChainNFTs];
 };
