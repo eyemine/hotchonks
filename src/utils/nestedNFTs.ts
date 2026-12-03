@@ -500,5 +500,14 @@ export const getNestedNFTs = (tokenId: number) => {
   const galleryNFTs = getGalleryNFTs(tokenId);
   
   // Combine base NFTs with gallery NFTs
-  return [...baseNFTs, ...galleryNFTs];
+  // FAX CHAIN collectible shown in every backpack (not yet held on-chain)
+  const faxChainNFT = {
+    id: `fax-chain-${tokenId}`,
+    name: 'FAX CHAIN',
+    image: '/fax-chain.png',
+    collection: 'NFTFax Collectible',
+    openSeaUrl: 'https://opensea.io/collection/nftfax-collectible'
+  };
+
+  return [...baseNFTs, ...galleryNFTs, faxChainNFT];
 };
