@@ -272,7 +272,7 @@ export const NFTCard = ({ nft }: NFTCardProps) => {
                      const isGoneGreen = nested.collection === 'Gone Green' || /Gone\s+Green/i.test(nested.name);
                      const isKlimaStaked = nested.collection === 'Klima Protocol' || nested.name.includes('$KLIMA Staked');
                      const isBasePaint = nested.collection === 'BasePaint' || /BasePaint/i.test(nested.name);
-                     const isFaxChain = nested.collection === 'NFTFax Collectible';
+                     const isFaxChain = nested.collection === 'FAX CHAIN';
                     const numberTag = nested.name.match(/#\d+/)?.[0] || '';
                     
                     return (
