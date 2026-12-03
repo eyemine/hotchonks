@@ -502,7 +502,7 @@ export const getNestedNFTs = (tokenId: number) => {
   // Combine base NFTs with gallery NFTs
   // FAX CHAIN tokens actually held by each Chonk (tokenId -> FAX CHAIN #)
   const FAX_CHAIN_HOLDINGS: Record<number, number> = {
-    599: 30, 601: 35, 662: 27, 663: 28, 680: 68, 681: 17, 700: 6, 972: 52, 9534: 10,
+    586: 44, 588: 26, 599: 30, 601: 35, 662: 27, 663: 28, 680: 68, 681: 17, 700: 6, 972: 52, 9534: 10,
   };
   const faxId = FAX_CHAIN_HOLDINGS[tokenId];
   const faxChainNFTs = faxId ? [{
