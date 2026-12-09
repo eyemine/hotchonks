@@ -29,6 +29,26 @@ interface CachedHud {
   chain: string;
 }
 
+interface AttestationDoc {
+  attester: string;
+  subject: string;
+  kind: string;
+  contentHash: string;
+  ref?: string;
+  timestamp: number;
+}
+
+interface AttestationRec {
+  document: AttestationDoc;
+  ipfsCid?: string | null;
+  anchorTx?: string | null;
+  anchored?: boolean;
+}
+
+// ghostagent.ninja attestation portal — subject is the NFT's CAIP-19 id
+const ATTEST_API = "https://ghostagent.ninja/api/attest";
+const CHAIN_IDS: Record<string, number> = { Base: 8453, Zora: 7777777 };
+
 const STORAGE_PREFIX = "sidecar:hud:";
 const LAST_KEY = "sidecar:last";
 const RAW_OPEN_KEY = "sidecar:rawOpen";
@@ -103,15 +123,6 @@ async function fetchSidecarMetadata(tokenId: string) {
   }
 }
 
-/** Normalize a hex value to an EVM address. Padded 32-byte words become the last 20 bytes. */
-function hexToAddress(value: string | undefined | null): string | undefined {
-  if (!value) return undefined;
-  const v = value.trim();
-  if (!v.startsWith("0x")) return v;
-  const hex = v.slice(2);
-  if (hex.length <= 40) return v.toLowerCase();
-  return ("0x" + hex.slice(-40)).toLowerCase();
-}
 
 function LoadingState() {
   return (
@@ -185,6 +196,7 @@ export const SidecarDrawer = ({
   chain = "Base",
 }: SidecarDrawerProps) => {
   const [rows, setRows] = useState<MetadataRow[] | null>(null);
+  const [attests, setAttests] = useState<AttestationRec[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attemptCount, setAttemptCount] = useState(0);
@@ -307,9 +319,28 @@ export const SidecarDrawer = ({
   const handleRetry = () => setAttemptCount((c) => c + 1);
 
   const findValue = (k: string) => rows?.find((r) => r.key === k)?.value;
-  const ipId = hexToAddress(findValue("story[ip_id]"));
-  const licenseId = findValue("story[license_id]");
   const vaultId = findValue("cdr[vault_id]");
+
+  const subjectId = `eip155:${CHAIN_IDS[chain] ?? 8453}/erc721:${ENVIO_CONTRACT.toLowerCase()}:${tokenId}`;
+
+  // Attestations for this NFT — fetched alongside the metadata HUD.
+  useEffect(() => {
+    if (!open || !tokenId) return;
+    let cancelled = false;
+    setAttests(null);
+    fetch(`${ATTEST_API}?subject=${encodeURIComponent(subjectId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled) setAttests((d?.records as AttestationRec[]) ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setAttests([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, tokenId, chain, attemptCount]);
 
   const agentSlug = (() => {
     const raw = (name || "").trim().toLowerCase();
@@ -448,21 +479,67 @@ export const SidecarDrawer = ({
                   </div>
                 )}
 
-                <div className="rounded border border-slate-900 bg-slate-900/40 p-3">
-                  <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
-                    Story Protocol IPA Identity
+                <div className="rounded border border-indigo-900/60 bg-indigo-950/20 p-3 space-y-2">
+                  <p className="text-[10px] uppercase tracking-widest text-indigo-400/80">
+                    Attestations · IP Portal
                   </p>
-                  <p className="font-mono text-xs text-slate-100 break-all">
-                    {ipId ?? <span className="text-slate-500">Unregistered</span>}
-                  </p>
-                </div>
-
-                <div className="rounded border border-indigo-900/60 bg-indigo-950/20 p-3">
-                  <p className="text-[10px] uppercase tracking-widest text-indigo-400/80 mb-1">
-                    Story Protocol License ID
-                  </p>
-                  <p className="font-mono text-xs text-indigo-200 break-all">
-                    {licenseId ?? <span className="text-indigo-700">No License Issued</span>}
+                  {attests === null ? (
+                    <p className="font-mono text-xs text-indigo-300/60">checking…</p>
+                  ) : attests.length === 0 ? (
+                    <p className="font-mono text-xs text-indigo-700">No Attestations Recorded</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {attests.map((a) => (
+                        <div key={a.document.contentHash} className="font-mono text-[11px] space-y-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-indigo-200">{a.document.kind}</span>
+                            {a.anchored ? (
+                              <a
+                                href={`https://basescan.org/tx/${a.anchorTx}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-emerald-400 hover:text-emerald-300 shrink-0"
+                              >
+                                anchored ↗
+                              </a>
+                            ) : (
+                              <span className="text-slate-600 shrink-0">unanchored</span>
+                            )}
+                          </div>
+                          {a.document.ref && (
+                            <div className="text-indigo-300/60 break-all">{a.document.ref}</div>
+                          )}
+                          <div className="text-slate-600">
+                            {new Date(a.document.timestamp * 1000).toISOString().slice(0, 10)}
+                            {" · "}
+                            {a.document.attester.slice(0, 6)}…{a.document.attester.slice(-4)}
+                            {a.ipfsCid && (
+                              <>
+                                {" · "}
+                                <a
+                                  href={`https://ipfs.io/ipfs/${a.ipfsCid.replace(/^ipfs:\/\//, "")}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-indigo-400/70 hover:text-indigo-300"
+                                >
+                                  ipfs ↗
+                                </a>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p>
+                    <a
+                      href={`https://ghostagent.ninja/attest?kind=statement&subject=${encodeURIComponent(subjectId)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-[10px] text-indigo-400/70 hover:text-indigo-300"
+                    >
+                      + new attestation ↗
+                    </a>
                   </p>
                 </div>
 
