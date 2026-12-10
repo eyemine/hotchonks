@@ -284,7 +284,7 @@ export const NFTCard = ({ nft }: NFTCardProps) => {
                             <img 
                               src={nested.image} 
                               alt={nested.name}
-                              className={`w-full h-full object-contain transition-transform ${isFaxChain ? '[image-rendering:pixelated]' : ''} duration-500 group-hover/nested:scale-105`}
+                              className={`w-full h-full object-contain transition-transform duration-500 group-hover/nested:scale-105`}
                             />
                           </div>
                            <div>

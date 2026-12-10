@@ -504,11 +504,15 @@ export const getNestedNFTs = (tokenId: number) => {
   const FAX_CHAIN_HOLDINGS: Record<number, number> = {
     586: 44, 588: 26, 599: 30, 601: 35, 662: 27, 663: 28, 680: 68, 681: 17, 700: 6, 972: 52, 9534: 10,
   };
+  // Buffered real token art in public/fax-chain/
+  const FAX_CHAIN_IMAGES: Record<number, string> = {
+    6: 'jpg', 10: 'jpg', 17: 'jpg', 26: 'jpg', 27: 'png', 28: 'jpg', 30: 'png', 35: 'jpg', 44: 'svg', 52: 'jpg', 68: 'jpg',
+  };
   const faxId = FAX_CHAIN_HOLDINGS[tokenId];
   const faxChainNFTs = faxId ? [{
     id: `fax-chain-${faxId}`,
     name: `FAX CHAIN #${faxId}`,
-    image: '/fax-chain.png',
+    image: `/fax-chain/fax-${faxId}.${FAX_CHAIN_IMAGES[faxId] ?? 'png'}`,
     collection: 'FAX CHAIN',
     openSeaUrl: `https://opensea.io/item/base/0xcc121bf9e3a13d03eacd55e15495e3e8de61fac5/${faxId}`,
     contractAddress: '0xcc121bf9e3a13d03eacd55e15495e3e8de61fac5'
