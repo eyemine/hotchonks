@@ -3,6 +3,7 @@ import { ChonkNFT } from '@/types/chonk';
 import { BASE_CHONKS } from '@/constants/chonks';
 import { getBufferedChonkImage } from '@/constants/chonkImages';
 import { fetchNFTDataFromAPI } from '@/utils/nftApi';
+import { getNestedNFTs } from '@/utils/nestedNFTs';
 import { processAPIData, createFallbackData } from '@/utils/chonkDataProcessor';
 
 // ---- Shared module-level cache ----
@@ -28,7 +29,8 @@ const readLocalStorage = (): ChonkNFT[] | null => {
     const parsed = JSON.parse(raw) as { ts: number; data: ChonkNFT[] };
     if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
     if (!isValidChonkSet(parsed.data)) return null;
-    return parsed.data;
+    // Backpack contents come from code, never from the cache
+    return parsed.data.map(d => ({ ...d, nestedNFTs: getNestedNFTs(Number(d.id)) }));
   } catch { return null; }
 };
 
@@ -62,7 +64,7 @@ const loadChonks = (): Promise<ChonkNFT[]> => {
             return isValidChonkSet(parsed) ? parsed : null;
           } catch { return null; }
         })();
-        if (stale && stale.length) data = stale;
+        if (stale && stale.length) data = stale.map(d => ({ ...d, nestedNFTs: getNestedNFTs(Number(d.id)) }));
         else data = createFallbackData(BASE_CHONKS);
       } else {
         writeLocalStorage(data);
