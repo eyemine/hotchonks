@@ -506,7 +506,7 @@ export const getNestedNFTs = (tokenId: number) => {
   };
   // Buffered real token art in public/fax-chain/
   const FAX_CHAIN_IMAGES: Record<number, string> = {
-    6: 'jpg', 10: 'jpg', 17: 'jpg', 26: 'jpg', 27: 'png', 28: 'jpg', 30: 'png', 35: 'jpg', 44: 'svg', 52: 'jpg', 68: 'jpg',
+    6: 'jpg', 10: 'jpg', 17: 'jpg', 26: 'jpg', 27: 'png', 28: 'jpg', 30: 'png', 35: 'jpg', 44: 'jpg', 52: 'jpg', 68: 'jpg',
   };
   const faxId = FAX_CHAIN_HOLDINGS[tokenId];
   const faxChainNFTs = faxId ? [{
